@@ -1,0 +1,20 @@
+﻿Name,Data type,Address,Comment
+SB1,Bool,%I0.0,启动常开
+SB2,Bool,%I0.1,停止常闭，正常为1
+StartReq,Bool,%M100.0,启动请求，PLC复位
+StopReq,Bool,%M101.0,停止请求，PLC复位
+Running,Bool,%M102.0,运行反馈
+StopOK,Bool,%M102.1,常闭停止回路通断
+BeatNo,Word,%MW104,节拍号 MW104，0 为停止
+HL1,Bool,%Q0.0,中心
+HL2,Bool,%Q0.1,内环左上
+HL3,Bool,%Q0.2,内环右上
+HL4,Bool,%Q0.3,内环右下
+HL5,Bool,%Q0.4,内环左下
+HL6,Bool,%Q0.5,外环上
+HL7,Bool,%Q0.6,外环右
+HL8,Bool,%Q0.7,外环下
+HL9,Bool,%Q1.0,外环左
+HL10,Bool,%Q1.1,塔杆上
+HL11,Bool,%Q8.0,塔杆中
+HL12,Bool,%Q8.1,塔杆下

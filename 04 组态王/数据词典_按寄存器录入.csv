@@ -1,0 +1,18 @@
+﻿变量名,寄存器,数据类型,变量类型,方向,说明
+StartReq,M100.0,BIT,I/O离散,写1,启动请求，PLC复位
+StopReq,M101.0,BIT,I/O离散,写1,停止请求，PLC复位
+Running,M102.0,BIT,I/O离散,只读,运行反馈
+StopOK,M102.1,BIT,I/O离散,只读,常闭停止回路通断
+BeatNo,M104,SHORT,I/O整数,只读,节拍号 MW104，0 为停止
+HL1,Q0.0,BIT,I/O离散,只读,中心
+HL2,Q0.1,BIT,I/O离散,只读,内环左上
+HL3,Q0.2,BIT,I/O离散,只读,内环右上
+HL4,Q0.3,BIT,I/O离散,只读,内环右下
+HL5,Q0.4,BIT,I/O离散,只读,内环左下
+HL6,Q0.5,BIT,I/O离散,只读,外环上
+HL7,Q0.6,BIT,I/O离散,只读,外环右
+HL8,Q0.7,BIT,I/O离散,只读,外环下
+HL9,Q1.0,BIT,I/O离散,只读,外环左
+HL10,Q1.1,BIT,I/O离散,只读,塔杆上
+HL11,Q8.0,BIT,I/O离散,只读,塔杆中
+HL12,Q8.1,BIT,I/O离散,只读,塔杆下

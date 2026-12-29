@@ -1,0 +1,69 @@
+FUNCTION_BLOCK "FB_Tower"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+   VAR
+      Armed : Bool;
+      RunLamp : Bool;
+      Beat : Int;
+      BeatTimer : IEC_TIMER;
+      Tick : Bool;
+   END_VAR
+   VAR_TEMP
+      ReqOn : Bool;
+      ReqOff : Bool;
+      StartKey : Bool;
+      Permit : Bool;
+   END_VAR
+BEGIN
+   // N01  Snapshot each remote request before acknowledging it.
+   #ReqOn := %M100.0;
+   #ReqOff := %M101.0;
+   IF #ReqOn THEN
+      %M100.0 := FALSE;
+   END_IF;
+   IF #ReqOff THEN
+      %M101.0 := FALSE;
+   END_IF;
+
+   // N02-N05  I0.1 is a normally closed stop loop. Stop has priority.
+   #StartKey := %I0.0 OR #ReqOn;
+   #Permit := %I0.1 AND NOT #ReqOff;
+   #RunLamp := #Permit AND (#RunLamp OR (#Armed AND #StartKey));
+   #Armed := NOT #StartKey;
+
+   // N06  Feedback is the previous scan's copied Q, never the timer's live Q.
+   #BeatTimer.TON(IN := #RunLamp AND NOT #Tick, PT := T#1s, Q => #Tick);
+
+   // N07-N10  Idle, first beat, one increment, wrap.
+   IF NOT #RunLamp THEN
+      #Beat := 0;
+   END_IF;
+   IF #RunLamp AND ((#Beat < 1) OR (#Beat > 19)) THEN
+      #Beat := 1;
+   END_IF;
+   IF #Tick THEN
+      #Beat := #Beat + 1;
+   END_IF;
+   IF #Beat > 19 THEN
+      #Beat := 1;
+   END_IF;
+
+   // N11-N22  Table decoded per output, exactly one writer per channel.
+   %Q0.0 := #RunLamp AND ((#Beat = 5) OR (#Beat = 6) OR (#Beat = 7) OR (#Beat = 8) OR (#Beat = 9) OR (#Beat = 10) OR (#Beat = 13) OR (#Beat = 14) OR (#Beat = 15) OR (#Beat = 17)); // HL1
+   %Q0.1 := #RunLamp AND ((#Beat = 6) OR (#Beat = 11) OR (#Beat = 13) OR (#Beat = 18)); // HL2
+   %Q0.2 := #RunLamp AND ((#Beat = 9) OR (#Beat = 11) OR (#Beat = 14) OR (#Beat = 18)); // HL3
+   %Q0.3 := #RunLamp AND ((#Beat = 8) OR (#Beat = 11) OR (#Beat = 15) OR (#Beat = 18)); // HL4
+   %Q0.4 := #RunLamp AND ((#Beat = 7) OR (#Beat = 11) OR (#Beat = 16) OR (#Beat = 18)); // HL5
+   %Q0.5 := #RunLamp AND ((#Beat = 9) OR (#Beat = 12) OR (#Beat = 13) OR (#Beat = 19)); // HL6
+   %Q0.6 := #RunLamp AND ((#Beat = 8) OR (#Beat = 12) OR (#Beat = 14) OR (#Beat = 19)); // HL7
+   %Q0.7 := #RunLamp AND ((#Beat = 4) OR (#Beat = 7) OR (#Beat = 12) OR (#Beat = 15) OR (#Beat = 19)); // HL8
+   %Q1.0 := #RunLamp AND ((#Beat = 6) OR (#Beat = 12) OR (#Beat = 16) OR (#Beat = 19)); // HL9
+   %Q1.1 := #RunLamp AND ((#Beat = 3)); // HL10
+   %Q8.0 := #RunLamp AND ((#Beat = 2)); // HL11
+   %Q8.1 := #RunLamp AND ((#Beat = 1)); // HL12
+
+   // N23  Feedback. MW104 contains the word pattern of INT 0..19.
+   %M102.0 := #RunLamp;
+   %M102.1 := %I0.1;
+   %MW104 := INT_TO_WORD(#Beat);
+END_FUNCTION_BLOCK

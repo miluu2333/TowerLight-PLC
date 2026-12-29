@@ -1,0 +1,88 @@
+"""Check the engineering tables and the source model using the standard library."""
+from collections import Counter
+from pathlib import Path
+import csv
+import struct
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+CAD = ROOT / '02 图纸与点表'
+PLC = ROOT / '03 博途程序'
+KV = ROOT / '04 组态王'
+QA = ROOT / '05 调试与答辩'
+
+
+def table(file):
+    with file.open(encoding='utf-8-sig', newline='') as stream:
+        return list(csv.DictReader(stream))
+
+
+def require(value, reason):
+    if not value:
+        raise ValueError(reason)
+
+
+def check():
+    pins = table(CAD / 'I_O分配.csv')
+    plc = table(PLC / 'PLC变量对照.csv')
+    tags = table(KV / '数据词典_按寄存器录入.csv')
+    shapes = table(KV / '画面坐标_1024x720.csv')
+    addr = {t['Name']: t['Address'].removeprefix('%') for t in plc}
+    lamps = {f'HL{i}' for i in range(1, 13)}
+    require(len(plc) == len(addr) == len(set(addr.values())) == 19, 'PLC symbols')
+    require(len(pins) == 14 and {r['符号'] for r in pins} == lamps | {'SB1','SB2'}, 'I/O symbols')
+    for row in pins:
+        require(addr[row['符号']] == row['地址'], row)
+    commands = {'StartReq', 'StopReq'}
+    expected = lamps | commands | {'Running', 'BeatNo', 'StopOK'}
+    require(len(tags) == 17 and {r['变量名'] for r in tags} == expected, 'KingView symbols')
+    for row in tags:
+        key = row['变量名']
+        require(addr[key].replace('MW', 'M') == row['寄存器'], row)
+        require(row['数据类型'] == ('SHORT' if key == 'BeatNo' else 'BIT'), row)
+        require(row['方向'] == ('写1' if key in commands else '只读'), row)
+    require(Counter(r['变量'] for r in shapes) == Counter(expected) + Counter(lamps), 'HMI bindings')
+    require(len({r['图素名'] for r in shapes}) == 29, 'HMI object IDs')
+    for row in shapes:
+        x, y, w, h = [int(row[s]) for s in ('左', '上', '宽', '高')]
+        require(0 <= x < x+w <= 1024 and 0 <= y < y+h <= 720, row)
+        require((x+w/2, y+h/2) == (int(row['中心X']),int(row['中心Y'])), row)
+        target = row['变量']
+        if target in commands:
+            require(row['1或按下'] == r'\\本站点' + '\\' + target + '=1;', row)
+        else:
+            require('=' not in row['1或按下'], row)
+    for name, size in [('天塔监控底图_1024x720', (1024,720)), ('启动_216x60',(216,60)), ('停止_216x60',(216,60))]:
+        with (KV / (name+'.bmp')).open('rb') as f:
+            header = f.read(26)
+        require(header[:2] == b'BM' and struct.unpack_from('<ii', header, 18) == size, name)
+    print('OK   14 I/O · 19 PLC symbols · 17 KingView tags · 29 bindings · 3 bitmaps')
+    beats = table(CAD / '动作时序.csv')
+    require(len(beats) == 12 and {row['灯号'] for row in beats} == lamps, 'Timing matrix')
+    matrix = {}
+    for row in beats:
+        require(row['输出'] == addr[row['灯号']], row)
+        for n in range(1,20):
+            matrix[n,int(row['灯号'][2:])] = int(row[str(n)])
+    require(len(matrix) == 228 and sum(matrix.values()) == 46, 'Matrix dimensions or pulse count')
+    ref = table(QA / '原图逐格比对.csv')
+    require(len(ref) == 228 and {(int(r['拍号']),int(r['灯号'])) for r in ref} == set(matrix), 'Reference')
+    for row in ref:
+        value = matrix[int(row['拍号']),int(row['灯号'])]
+        require(value == int(row['原图']) == int(row['人工转录']) == int(int(row['中心深色像素数']) > 4), row)
+    trace = table(QA / '首轮输出实录_软件模型.csv')
+    require(len(trace) == 19, 'Trace length')
+    for n, row in enumerate(trace, 1):
+        on = ' '.join(str(i) for i in range(1,13) if matrix[n,i])
+        require(int(row['节拍']) == n and row['期望灯号'] == row['实际灯号'] == on, row)
+    require({int(row['网络'][:2]) for row in table(PLC / '网络指令表.csv')} == set(range(1,24)), 'LAD networks')
+    print('OK   228 cells · 46 marks · 19 beats · 23 networks', flush=True)
+    subprocess.run([sys.executable, '-X', 'utf8', str(PLC/'verify_scl.py')], check=True)
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Run without Python optimization (-O).')
+    check()
+

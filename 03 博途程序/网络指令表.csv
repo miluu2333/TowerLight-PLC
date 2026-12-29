@@ -1,0 +1,27 @@
+﻿网络,功能,元件或操作,结果或条件
+01a,采样请求,M100.0 / M101.0 → 两只普通线圈,ReqOn / ReqOff
+01b,应答,ReqOn / ReqOff → 对应的 R 线圈,各自清除 M100.0 / M101.0
+02,启动合并,常开 I0.0 与 ReqOn 并联,StartKey
+03,停止许可,I0.1 常开触点串 ReqOff 常闭触点,Permit
+04,运行自保持,Permit 串 [RunLamp 并 (Armed 串 StartKey)],RunLamp
+05,松键再允许,常闭 StartKey,Armed
+06,定时,RunLamp 串常闭 Tick → TON BeatTimer，PT=T#1s,Q → Tick
+07,停止清零,常闭 RunLamp → MOVE 0,Beat
+08,首拍与越界保护,RunLamp 串 [Beat<1 并 Beat>19] → MOVE 1,Beat
+09,前进一拍,"Tick → ADD Int (Beat,1)",Beat
+10,末拍回卷,Beat>19 → MOVE 1,Beat
+11,HL1 中心,RunLamp 串 Beat 等于以下任一值的并联比较支路,"5,6,7,8,9,10,13,14,15,17 → Q0.0"
+12,HL2 内环左上,RunLamp 串 Beat 等于以下任一值的并联比较支路,"6,11,13,18 → Q0.1"
+13,HL3 内环右上,RunLamp 串 Beat 等于以下任一值的并联比较支路,"9,11,14,18 → Q0.2"
+14,HL4 内环右下,RunLamp 串 Beat 等于以下任一值的并联比较支路,"8,11,15,18 → Q0.3"
+15,HL5 内环左下,RunLamp 串 Beat 等于以下任一值的并联比较支路,"7,11,16,18 → Q0.4"
+16,HL6 外环上,RunLamp 串 Beat 等于以下任一值的并联比较支路,"9,12,13,19 → Q0.5"
+17,HL7 外环右,RunLamp 串 Beat 等于以下任一值的并联比较支路,"8,12,14,19 → Q0.6"
+18,HL8 外环下,RunLamp 串 Beat 等于以下任一值的并联比较支路,"4,7,12,15,19 → Q0.7"
+19,HL9 外环左,RunLamp 串 Beat 等于以下任一值的并联比较支路,"6,12,16,19 → Q1.0"
+20,HL10 塔杆上,RunLamp 串 Beat 等于以下任一值的并联比较支路,3 → Q1.1
+21,HL11 塔杆中,RunLamp 串 Beat 等于以下任一值的并联比较支路,2 → Q8.0
+22,HL12 塔杆下,RunLamp 串 Beat 等于以下任一值的并联比较支路,1 → Q8.1
+23a,运行反馈,常开 RunLamp,M102.0
+23b,回路反馈,常开 I0.1,M102.1
+23c,节拍反馈,MOVE，Int 的 16 位位型写入字,MW104

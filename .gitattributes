@@ -1,0 +1,13 @@
+* -text
+*.md text eol=lf
+*.py text eol=lf
+*.scl -text diff
+*.csv -text diff
+*.ps1 -text diff
+*.dxf -text diff
+*.txt -text diff
+*.pdf binary
+*.docx binary
+*.bmp binary
+*.png binary
+*.cmp binary
