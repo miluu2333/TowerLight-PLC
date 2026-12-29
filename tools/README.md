@@ -30,7 +30,8 @@ foreach ($step in 'base','circuit','lad','defense','figs','render','report') {
 
 - `base.py` 保存灯序、端子和变量定义，输出点表与时序 CSV。原图逐格核对表是独立记录，原始教材图片未随项目分发。
 - `circuit.py` 和 `draft.py` 生成 4 张 A3 图纸及 DXF。`lad.py` 绘制 5 页梯形图。`defense.py` 生成上机核对材料。
-- `figs.py` 和 `render.py` 生成文内插图。`report.py` 和 `wdoc.py` 输出 Word。打开生成的 DOCX 检查分页，再用 WPS 或 Word 导出 PDF。
+- `figs.py` 和 `render.py` 生成文内插图。附录 B 的主程序和变量表分别取自仓库内 `03 博途程序/V13程序块与变量表_博途打印选页.pdf` 的第 1、5 页。更新工程后，请从博途重新打印并检查截取范围。
+- `report.py` 和 `wdoc.py` 输出 Word。打开生成的 DOCX 检查分页和目录，再用 WPS 或 Word 导出 PDF。
 - 上述脚本用于出图和排版。改动动作时序后请同步修改 SCL、指令表、单独编写的测试期望和正文，并在博途中重新编译。勿将新生成的表直接当作已经独立验收的参考数据。
 
 ## 生成 FreeCAD 图册
