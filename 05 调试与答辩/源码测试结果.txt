@@ -1,4 +1,4 @@
-﻿FB_Tower.scl  SHA-256  2cbc9f44be706954867c723a25ab8c14b38db7796697462f78d4b2e95bb36a6c
+﻿FB_Tower.scl  SHA-256  a7e257c80e52d33bc0d1b541edf99c4d784ca88f37bcd44e2a85bb62edd1d7c3
 测试环境为 Python 标准库和毫秒时基的 TON 模型，实际读取源文件的执行部分。
 通过  扫描 10 ms，连续 100 轮，第 19 拍回到第 1 拍。首轮用时 19360 ms，常态拍间隔 1020 ms。
 通过  扫描 1 ms，连续 2 轮，第 19 拍回到第 1 拍。首轮用时 19036 ms，常态拍间隔 1002 ms。

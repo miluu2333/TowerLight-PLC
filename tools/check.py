@@ -5,6 +5,7 @@ import csv
 import struct
 import subprocess
 import sys
+from tia_sources import check as check_tia
 
 ROOT = Path(__file__).resolve().parent.parent
 CAD = ROOT / '02 图纸与点表'
@@ -24,6 +25,7 @@ def require(value, reason):
 
 
 def check():
+    check_tia()
     pins = table(CAD / 'I_O分配.csv')
     plc = table(PLC / 'PLC变量对照.csv')
     tags = table(KV / '数据词典_按寄存器录入.csv')

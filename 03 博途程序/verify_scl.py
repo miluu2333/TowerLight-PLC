@@ -13,7 +13,12 @@ reference=[(12,),(11,),(10,),(8,),(1,),(1,2,9),(1,5,8),(1,4,7),(1,3,6),(1,),
 outputs='Q0_0 Q0_1 Q0_2 Q0_3 Q0_4 Q0_5 Q0_6 Q0_7 Q1_0 Q1_1 Q8_0 Q8_1'.split()
 def translate(data):
     # 只接受本程序的赋值、布尔表达式、比较、加法、IF、TON。
-    s=data.decode('utf-8-sig').split('\nBEGIN',1)[1].split('END_FUNCTION_BLOCK',1)[0]
+    full=data.decode('ascii')
+    header,body=full.split('\nBEGIN',1)
+    assert re.search(r'(?s)\bVAR\b[^:]*:.*?\bBeatTimer\s*:\s*TON_TIME\s*;',header.split('VAR_TEMP')[0])
+    assert re.search(r'\bTick\s*:\s*Bool\s*;',header.split('VAR_TEMP')[0])
+    assert body.count('#BeatTimer(')==1 and 'END_FUNCTION_BLOCK' in body
+    s=body.split('END_FUNCTION_BLOCK',1)[0]
     lines=[]; pad=0; timers=0
     for ln in s.splitlines():
         x=ln.partition('//')[0].strip()
@@ -27,7 +32,7 @@ def translate(data):
         if x.startswith('IF ') and x.endswith(' THEN'):
             lines.append('    '*pad+'if '+x[3:-5].replace('=','==')+':')
             pad+=1; continue
-        ton=re.fullmatch(r'BeatTimer\.TON\(IN := (.+), PT := T#(\d+)s, Q => (\w+)\);',x)
+        ton=re.fullmatch(r'BeatTimer\(IN := (.+), PT := T#(\d+)s, Q => (\w+)\);',x)
         if ton:
             timers+=1
             cond,seconds,dest=ton.groups()

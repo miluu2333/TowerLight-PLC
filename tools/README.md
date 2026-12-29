@@ -12,6 +12,10 @@ python -X utf8 tools/check.py
 python -X utf8 "03 博途程序/verify_scl.py" --save
 ```
 
+## 重新生成博途符号源
+
+`python -X utf8 tools/tia_sources.py` 核对 PLCTags 工作表和变量 CSV，再从绝对地址的 FB 生成符号版本、实例 DB 和一个 Main 调用。输出位于 `build/materials/03 博途程序`。自检脚本还会比较仓库中的已发布版本。程序不会启动博途、访问控制器或改写现有工程。
+
 ## 重新生成学习版文档
 
 生成器使用 Windows 系统字体，包含微软雅黑和 Consolas。安装依赖后逐项运行，发生错误时先检查输出。结果写入本地 `build/materials`，中间图写入 `build/figures`，不会覆盖公开版原件。

@@ -86,7 +86,7 @@ par('Main [OB1] 每次扫描调用一次 FB_Tower，使用背景块 DB_Tower。�
 fig('a3_4.png','图 4-1　每次扫描的控制流程及 19 拍状态转换（F01）',146)
 sub('4.2　内部变量与初值')
 cap('表 4-1　功能块静态变量与临时变量',True)
-tab([['名称','存储区','数据类型','用途'],['Armed','Static','Bool','上一扫描启动键已释放'],['RunLamp','Static','Bool','保持运行状态'],['Beat','Static','Int','0 代表停止，1～19 代表运行拍号'],['BeatTimer','Static','IEC_TIMER','TON 的多重实例，预置 1 s'],['Tick','Static','Bool','到时输出的单扫描副本'],['ReqOn、ReqOff','Temp','Bool','启动、停止请求的采样值'],['StartKey、Permit','Temp','Bool','启动合成信号与运行许可']],[35,21,29,75],10.5,6.75,15,left=(0,3))
+tab([['名称','存储区','数据类型','用途'],['Armed','Static','Bool','上一扫描启动键已释放'],['RunLamp','Static','Bool','保持运行状态'],['Beat','Static','Int','0 代表停止，1～19 代表运行拍号'],['BeatTimer','Static','TON_TIME','TON 的多重实例，预置 1 s'],['Tick','Static','Bool','到时输出的单扫描副本'],['ReqOn、ReqOff','Temp','Bool','启动、停止请求的采样值'],['StartKey、Permit','Temp','Bool','启动合成信号与运行许可']],[35,21,29,75],10.5,6.75,15,left=(0,3))
 small('静态变量跨扫描保存，断电不保持。初值为 0 或 FALSE，临时量均先赋值后使用。')
 head('4.3　启动保持和单次步进')
 sub('启动条件与停止优先')

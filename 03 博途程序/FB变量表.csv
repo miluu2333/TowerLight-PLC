@@ -2,7 +2,7 @@
 Armed,Bool,Static,已释放启动，下一次按键有效
 RunLamp,Bool,Static,运行保持
 Beat,Int,Static,停止为0，运行1至19
-BeatTimer,IEC_TIMER,Static,TON 多重实例，PT 为 T#1s
+BeatTimer,TON_TIME,Static,TON 多重实例，PT 为 T#1s
 Tick,Bool,Static,到时脉冲，用于下一扫描复位定时器
 ReqOn,Bool,Temp,本次扫描的启动请求
 ReqOff,Bool,Temp,本次扫描的停止请求
