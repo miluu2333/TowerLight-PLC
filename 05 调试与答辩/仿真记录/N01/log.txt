@@ -1,0 +1,4 @@
+S7-PLCSIM V13 SP1 Upd1 2026-12-29T17:45:43.371303+08:00 loopback 127.0.0.1:1102 mode blocked
+EDGE 6.008 beat 0 run 0 permit 0 I 00 Q0,1,8 000000 HL []
+REQUEST 404.338 StartReq
+TOTAL 40 consistent 40 transition 0 elapsed_ms 1600.101

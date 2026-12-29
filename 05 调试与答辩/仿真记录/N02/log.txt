@@ -1,0 +1,12 @@
+S7-PLCSIM V13 SP1 Upd1 2026-12-29T17:46:16.782808+08:00 loopback 127.0.0.1:1102 mode pair
+EDGE 10.109 beat 0 run 0 permit 1 I 02 Q0,1,8 000000 HL []
+REQUEST 365.224 StartReq StopReq
+REQUEST 1004.539 StartReq
+EDGE 1008.559 beat 1 run 1 permit 1 I 02 Q0,1,8 000002 HL [12]
+REQUEST 1565.063 StartReq StopReq
+EDGE 1569.053 beat 0 run 0 permit 1 I 02 Q0,1,8 000000 HL []
+REQUEST 2124.113 StartReq
+EDGE 2128.159 beat 1 run 1 permit 1 I 02 Q0,1,8 000002 HL [12]
+REQUEST 2644.431  StopReq
+EDGE 2648.434 beat 0 run 0 permit 1 I 02 Q0,1,8 000000 HL []
+TOTAL 80 consistent 80 transition 0 elapsed_ms 3200.571
