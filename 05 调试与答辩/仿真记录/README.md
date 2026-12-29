@@ -18,6 +18,15 @@ python -X utf8 "05 调试与答辩/仿真记录/replay.py"
 
 [首次下载记录](../../03%20博途程序/V13仿真下载记录.txt) · [断开回路时的监控截图](TIA_00_StopOpen.png) · [第 3 拍监控截图](TIA_03_HL10.png)
 
+## 博途原生程序块截图
+
+下列文件是在本机 TIA Portal V13 SP1 中打开已恢复的 `TowerLight_SimOnly` 工程后取得的原生窗口截图，报告附录 A 使用同一截图裁去外围无关区域后的版本。它们用于证明博途工程中实际存在并可打开这些程序块；逻辑功能验证以本页上方的 S7-PLCSIM 运行记录为准。
+
+- [Main [OB1] 主循环](TIA_OB1_Main.png)：LAD 网络调用 `%FB1 "FB_Tower"`，背景数据块为 `%DB1 "DB_Tower"`。
+- [FB_Tower [FB1] 源程序上段](TIA_FB_Tower_1.png)：请求复位、启停联锁、`TON` 定时和初始状态。
+- [FB_Tower [FB1] 源程序下段](TIA_FB_Tower_2.png)：停机、首拍、回卷、`HL1`～`HL12` 十二路输出及反馈。
+- [DB_Tower [DB1] 实例数据块](TIA_DB_Tower.png)：`Armed`、`RunLamp`、`Beat`、`BeatTimer`、`Tick` 等静态变量。
+
 ## 读数方法与边界
 
 - 在 TIA Portal V13 SP1 恢复本仓库归档，下载到 S7-PLCSIM 的 CPU 1214C。RUN 后先做监控表测试。另存独立副本 TowerLight_SimOnly，单独启用 PUT/GET。下载预览显示所有程序块已为最新，本次仅下载仿真硬件配置。提交归档未改。此测试配置仅供本机仿真。
