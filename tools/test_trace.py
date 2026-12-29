@@ -98,6 +98,43 @@ class TraceTests(unittest.TestCase):
         for sample in (data[:80],data[:-15],data[::5],[[row[0]*2]+row[1:] for row in data]):
             self.assertEqual(trace.evaluate(encode(sample))[0],2)
 
+    def test_start_and_first_cycle_must_belong_to_one_run(self):
+        truth=trace.expected()
+        # A complete period captured mid-run followed by a short restart
+        # does not show a complete cycle after an observed start.
+        beats=[19]+[b for b in [*range(1,20),1] for _ in range(10)]+[0,0,1,0]
+        data=[[t*100,b,int(b>0),1]+[int(k in truth[b]) for k in trace.LAMPS]
+              for t,b in enumerate(beats)]
+        rc,info=trace.evaluate(encode(data))
+        self.assertEqual(rc,2,info)
+        self.assertIn('同一次运行',info[-1])
+        offset=data[-1][0]+100
+        data.extend([[r[0]+offset]+r[1:] for r in test_data()])
+        self.assertEqual(trace.evaluate(encode(data))[0],0)
+
+    def test_distant_sample_gap_cannot_hide_short_or_long_beat(self):
+        for shift in (-200,250):
+            rows=[]
+            for t,*values in test_data():
+                if t==21500:
+                    continue
+                delta=shift*min(1,max(0,(t-500)/1000))
+                rows.append([t+delta,*values])
+            rc,info=trace.evaluate(encode(rows))
+            self.assertEqual(rc,2,info)
+            self.assertIn('第 1 拍间隔',info[-1])
+
+    def test_column_shift_and_wrong_type(self):
+        for invalid in ('TRUE','1 0'):
+            data=test_data()
+            data[5][1]=invalid
+            with self.assertRaisesRegex(ValueError,'格式错误'):
+                trace.evaluate(encode(data))
+        data=test_data()
+        data[0].append(0)
+        with self.assertRaisesRegex(ValueError,'列数'):
+            trace.evaluate(encode(data))
+
     def test_bad_data_or_duplicate_column(self):
         for index,bad in ((0,100),(1,20),(3,2),(4,''),(0,'nan')):
             data=test_data()

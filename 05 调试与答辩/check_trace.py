@@ -34,8 +34,8 @@ def decode(path):
 
 
 def number(value, bit=False):
-    v = value.strip().upper().replace(' ', '')
-    if v in ('TRUE','FALSE','真','假'):
+    v = value.strip().upper()
+    if bit and v in ('TRUE','FALSE','真','假'):
         n = int(v in ('TRUE','真'))
     elif re.fullmatch(r'(?:W#|WORD#)?16#[0-9A-F_]+',v):
         n = int(v.split('#')[-1].replace('_',''), 16)
@@ -79,6 +79,8 @@ def samples(text):
             for row in rows:
                 if not any(v.strip() for v in row):
                     continue
+                if len(row) != len(cells):
+                    raise ValueError(f'第 {rows.line_num} 行列数与表头不同，检查分隔符和小数点')
                 try:
                     ms = float(row[columns['time']].strip().replace(',','.'))*unit
                     if not math.isfinite(ms):
@@ -96,6 +98,9 @@ def evaluate(text):
     previous = previous_ms = step_start = cycle_start = None
     periods, intervals = [], []
     starts = stops = wraps = count = 0
+    observed_start = complete_cycle = False
+    start_gap = 0.0
+    first_timing_error = None
     max_gap = 0.0
     for line, ms, data in samples(text):
         count += 1
@@ -116,17 +121,29 @@ def evaluate(text):
             if b==0:
                 stops+=1
                 cycle_start=step_start=None
+                observed_start=False
             else:
                 if previous==0:
                     starts+=1
+                    observed_start=True
                 elif step_start is not None:
-                    intervals.append(ms-step_start)
+                    elapsed=ms-step_start
+                    intervals.append(elapsed)
+                    # Each edge occurred between its last two samples. Gaps
+                    # elsewhere in the file cannot explain this interval.
+                    low=1000-start_gap
+                    high=1100+(ms-previous_ms)
+                    if first_timing_error is None and not low-1e-6<=elapsed<=high+1e-6:
+                        first_timing_error=(line,previous,elapsed,low,high)
                 step_start=ms
+                start_gap=ms-previous_ms
                 if b==1:
                     if previous==19:
                         wraps+=1
                         if cycle_start is not None:
                             periods.append(ms-cycle_start)
+                            if observed_start:
+                                complete_cycle=True
                     cycle_start=ms
         previous,previous_ms=b,ms
     if not count:
@@ -136,14 +153,15 @@ def evaluate(text):
         lines.append('从第 1 拍到下一轮第 1 拍的实录间隔为 '+', '.join(f'{n:g}' for n in periods)+' ms。')
     if intervals:
         lines.append(f'完整拍间隔最短 {min(intervals):g} ms，中位 {median(intervals):g} ms，最长 {max(intervals):g} ms。')
-    if not starts or not periods or not stops or previous!=0:
-        lines.append('证据不足。请记录停止、启动、连续 19 拍、回到第 1 拍和最终停机。')
+    if not complete_cycle or previous!=0:
+        lines.append('证据不足。请在同一次运行中记录停机、启动、连续 19 拍、回到第 1 拍和再次停机，并以停机结束。')
         return 2, lines
     if max_gap>250:
         lines.append('采样间隔较大，需复核。建议把最大间隔降至 250 ms 以内，防止漏掉短暂输出。')
         return 2, lines
-    if min(intervals)<1000-max_gap-1e-6 or max(intervals)>1000+max_gap+100+1e-6:
-        lines.append('拍长偏离当前 1 s 设计值，请核对 PT、记录时基与扫描周期。')
+    if first_timing_error is not None:
+        line,beat,elapsed,low,high=first_timing_error
+        lines.append(f'第 {line} 行前的第 {beat} 拍间隔为 {elapsed:g} ms，超出参考范围 {low:g}～{high:g} ms。请核对 PT、记录时基与扫描周期。')
         return 2, lines
     lines.append('记录内的灯序、运行反馈、停止许可和回卷符合点表。只核对已采样的信号，实灯需另行观察。')
     return 0, lines
