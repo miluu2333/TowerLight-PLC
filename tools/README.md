@@ -33,3 +33,20 @@ foreach ($step in 'base','circuit','lad','defense','figs','render','report') {
 - `figs.py` 和 `render.py` 生成文内插图。`report.py` 和 `wdoc.py` 输出 Word。打开生成的 DOCX 检查分页，再用 WPS 或 Word 导出 PDF。
 - 上述脚本用于出图和排版。改动动作时序后请同步修改 SCL、指令表、单独编写的测试期望和正文，并在博途中重新编译。勿将新生成的表直接当作已经独立验收的参考数据。
 
+## 生成 FreeCAD 图册
+
+使用上面的 Python 依赖和 FreeCAD 1.1.4。将 FreeCAD 的 bin 目录加入当前终端的搜索路径，或将下面的 freecadcmd.exe 改为本机可执行文件的完整路径。
+
+```powershell
+python -X utf8 tools/cad_pages.py
+if ($LASTEXITCODE -ne 0) { throw '图页生成失败' }
+Push-Location 'build/figures/FreeCAD'
+try {
+    & freecadcmd.exe '..\..\..\tools\freecad_book.py'
+} finally {
+    Pop-Location
+}
+```
+
+程序在当前输出目录生成 TowerLight_A3.FCStd，关闭后重新打开验证。成功时显示 CAD_BOOK_VERIFIED。已有同名文件时只复核原文件，如需重建请先将旧图册改名。打开成品不需要携带旁边的 SVG 文件。在其他电脑上查看时请确认已安装微软雅黑，或用 PDF 查看嵌入字体的版本。
+

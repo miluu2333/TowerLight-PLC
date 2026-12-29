@@ -6,6 +6,8 @@ import struct
 import subprocess
 import sys
 from tia_sources import check as check_tia
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
 CAD = ROOT / '02 图纸与点表'
@@ -22,6 +24,24 @@ def table(file):
 def require(value, reason):
     if not value:
         raise ValueError(reason)
+
+
+def check_cad(matrix):
+    pages = ['E01','E02','E03','F01']
+    with ZipFile(CAD/'TowerLight_A3.FCStd') as book:
+        require(book.testzip() is None, 'CAD archive')
+        doc = ET.fromstring(book.read('Document.xml'))
+        drawings = [o.get('name') for o in doc.findall('Objects/Object') if o.get('type')=='TechDraw::DrawPage']
+        require(drawings == ['Sheet_'+code for code in pages], 'CAD pages')
+        for code in pages:
+            root = ET.fromstring(book.read(code+'.svg'))
+            require(root.get('viewBox') == '0 0 420 297', code)
+            require(len([x for x in root.findall('.//{*}text') if any(k.endswith('}editable') for k in x.attrib)]) == 5, code)
+            if code == 'E03':
+                dots = [(float(c.get('cx')),float(c.get('cy'))) for c in root.findall('.//{*}circle') if c.get('r')=='1.5']
+                expected = [(217+(n-1)*10,round(183-(12-i)*10.4,1)) for (n,i),value in matrix.items() if value]
+                require(sorted(dots)==sorted(expected), 'E03 mark positions disagree with timing CSV')
+    print('OK   4 A3 TechDraw pages · 20 title fields · E03 matches timing CSV')
 
 
 def check():
@@ -68,6 +88,7 @@ def check():
         for n in range(1,20):
             matrix[n,int(row['灯号'][2:])] = int(row[str(n)])
     require(len(matrix) == 228 and sum(matrix.values()) == 46, 'Matrix dimensions or pulse count')
+    check_cad(matrix)
     ref = table(QA / '原图逐格比对.csv')
     require(len(ref) == 228 and {(int(r['拍号']),int(r['灯号'])) for r in ref} == set(matrix), 'Reference')
     for row in ref:
