@@ -1,0 +1,31 @@
+# 检查工程和重新出图
+
+从仓库根目录执行。检查脚本用 Python 3.10 及以上版本的标准库，离线运行，不访问 PLC。请使用默认调试设置，保留断言。
+
+```powershell
+python -X utf8 tools/check.py
+```
+
+脚本核对 PLC 符号表、输入输出点表、数据词典、画面坐标、三个位图尺寸、网络编号和首轮输出，再调用 `verify_scl.py` 。执行段测试只支持本项目的 SCL 子集。保存最新测试结果时可单独运行以下命令，两个已有的模型结果文件会更新。
+
+```powershell
+python -X utf8 "03 博途程序/verify_scl.py" --save
+```
+
+## 重新生成学习版文档
+
+生成器使用 Windows 系统字体，包含微软雅黑和 Consolas。安装依赖后逐项运行，发生错误时先检查输出。结果写入本地 `build/materials`，中间图写入 `build/figures`，不会覆盖公开版原件。
+
+```powershell
+python -m pip install ezdxf reportlab python-docx pymupdf
+foreach ($step in 'base','circuit','lad','defense','figs','render','report') {
+    python -X utf8 "tools/$step.py"
+    if ($LASTEXITCODE -ne 0) { throw $step }
+}
+```
+
+- `base.py` 保存灯序、端子和变量定义，输出点表与时序 CSV。原图逐格核对表是独立记录，原始教材图片未随项目分发。
+- `circuit.py` 和 `draft.py` 生成 4 张 A3 图纸及 DXF。`lad.py` 绘制 5 页梯形图。`defense.py` 生成上机核对材料。
+- `figs.py` 和 `render.py` 生成文内插图。`report.py` 和 `wdoc.py` 输出 Word。打开生成的 DOCX 检查分页，再用 WPS 或 Word 导出 PDF。
+- 上述脚本用于出图和排版。改动动作时序后请同步修改 SCL、指令表、单独编写的测试期望和正文，并在博途中重新编译。勿将新生成的表直接当作已经独立验收的参考数据。
+
