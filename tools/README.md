@@ -6,7 +6,7 @@
 python -X utf8 tools/check.py
 ```
 
-脚本核对 PLC 符号表、输入输出点表、数据词典、画面坐标、三个位图尺寸、网络编号和首轮输出，再调用 `verify_scl.py` 。执行段测试只支持本项目的 SCL 子集。保存最新测试结果时可单独运行以下命令，两个已有的模型结果文件会更新。
+脚本先检查 V13 SP1 归档的 CRC、版本、硬件型号和变量名标记，核对首次整站编译记录，再检查 PLC 符号表、输入输出点表、数据词典、画面坐标、三个位图尺寸、网络编号和首轮输出，再调用 `verify_scl.py` 。归档检查仅确认容器完整性与标记存在。实际效果请在博途中恢复、编译，再用模拟 CPU 或获准的实验台验证。执行段测试只支持本项目的 SCL 子集。保存最新测试结果时可单独运行以下命令，两个已有的模型结果文件会更新。
 
 ```powershell
 python -X utf8 "03 博途程序/verify_scl.py" --save
@@ -14,7 +14,7 @@ python -X utf8 "03 博途程序/verify_scl.py" --save
 
 ## 重新生成博途符号源
 
-`python -X utf8 tools/tia_sources.py` 核对 PLCTags 工作表和变量 CSV，再从绝对地址的 FB 生成符号版本、实例 DB 和一个 Main 调用。输出位于 `build/materials/03 博途程序`。自检脚本还会比较仓库中的已发布版本。程序不会启动博途、访问控制器或改写现有工程。
+`python -X utf8 tools/tia_sources.py` 核对 PLC Tags 工作表和变量 CSV，再从绝对地址的 FB 生成符号版本、实例 DB 和一个 Main 调用。输出位于 `build/materials/03 博途程序`。自检脚本还会比较仓库中的已发布版本。程序不会启动博途、访问控制器或改写现有工程。
 
 ## 重新生成学习版文档
 

@@ -11,5 +11,6 @@
 *.bmp binary
 *.png binary
 *.cmp binary
+*.zap13 binary
 *.xlsx binary
 *.FCStd binary

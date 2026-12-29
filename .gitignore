@@ -16,6 +16,9 @@ desktop.ini
 *.bak
 *.lck
 *.lock
+/03 博途程序/TowerLight/
+/03 博途程序/TowerLight.backup/
+/04 组态王/TowerLight/
 /build/
 /_work/
 .env*

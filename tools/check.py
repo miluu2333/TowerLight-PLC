@@ -26,6 +26,34 @@ def require(value, reason):
         raise ValueError(reason)
 
 
+def check_project(symbols):
+    """Check the distributed archive and its saved compile transcript without opening a PLC."""
+    name = 'TowerLight_V13'
+    with ZipFile(PLC / (name + '.zap13')) as project:
+        require(project.testzip() is None, 'Archive CRC error')
+        paths = project.namelist()
+        require(len(paths) == len(set(paths)), 'Duplicate project entries')
+        require([p for p in paths if p.endswith('.ap13')] == [name + '.ap13'], 'V13 project entry')
+        require(not any(p.startswith(('Logs/', 'UserFiles/', 'TMP/')) and not p.endswith('/')
+                        for p in paths), 'Exclude workstation logs and local attachments')
+        desc = ET.fromstring(project.read(name + '.ap13'))
+        require(desc.get('Type') == 'Project' and desc.get('ProjectCompatibilityVersion') == '13.0.1.0',
+                'Expected TIA V13 SP1')
+        require(project.getinfo('System/PEData.idx').file_size > 0, 'Missing project index')
+        # Quick presence checks do not decode the Siemens database or prove execution.
+        data = project.read('System/PEData.plf')
+        for marker in ['PLC_1', 'FB_Tower', 'DB_Tower', 'BeatTimer', '天塔之光_逐拍验收',
+                       '6ES7 214-1BG40-0XB0', '6ES7 223-1PH32-0XB0', *symbols]:
+            require(marker.encode('utf-8') in data, 'Archive missing ' + marker)
+    with (PLC / 'V13整站编译记录.txt').open(encoding='utf-8-sig', newline='') as f:
+        rows = list(csv.reader(f))
+    require(rows[0][:4] == ['PLC_1', '', '0', '1'], 'First station compile totals')
+    require([r[0] for r in rows if r[1].startswith('块已成功编译')] ==
+            ['FB_Tower (FB1)', 'DB_Tower (DB1)', 'Main (OB1)'], 'Compiled blocks')
+    require(any('保护等级' in r[1] for r in rows), 'Missing CPU warning')
+    print('OK   V13 SP1 archive · CPU + SM · 19 symbol markers · initial compile transcript')
+
+
 def check_cad(matrix):
     pages = ['E01','E02','E03','F01']
     with ZipFile(CAD/'TowerLight_A3.FCStd') as book:
@@ -53,6 +81,7 @@ def check():
     addr = {t['Name']: t['Address'].removeprefix('%') for t in plc}
     lamps = {f'HL{i}' for i in range(1, 13)}
     require(len(plc) == len(addr) == len(set(addr.values())) == 19, 'PLC symbols')
+    check_project(addr)
     require(len(pins) == 14 and {r['符号'] for r in pins} == lamps | {'SB1','SB2'}, 'I/O symbols')
     for row in pins:
         require(addr[row['符号']] == row['地址'], row)

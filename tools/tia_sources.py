@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLC = ROOT / '03 博途程序'
 TAG_FILE = 'TowerLight_V13.xlsx'
 SOURCE_FILE = 'TowerLight_Main.scl'
-HEADER = ['Name', 'Path', 'Data Type', 'Logical Address', 'Comment']
+HEADER = ['Name', 'Path', 'Data Type', 'Logical Address', 'Comment', 'Hmi Visible', 'Hmi Accessible']
 ADDENDUM = '''
 DATA_BLOCK "DB_Tower"
 { S7_Optimized_Access := 'TRUE' }
@@ -46,7 +46,10 @@ def read_sheet(path):
         def xml(path):
             return ET.fromstring(z.read('xl/' + path))
         tabs = xml('workbook.xml').findall('.//{*}sheet')
-        require([t.get('name') for t in tabs] == ['PLCTags'], 'Expected the single PLCTags sheet')
+        require([t.get('name') for t in tabs] == ['PLC Tags'], 'Expected the single PLC Tags sheet')
+        require('docprops/custom.xml' in z.namelist(), 'Missing native TIA version metadata')
+        metadata = ET.fromstring(z.read('docprops/custom.xml'))
+        require(metadata.findtext("./{*}property[@name='TIA_Version']/{*}lpwstr") == '1.0', 'Unexpected TIA version')
         strings = []
         if 'xl/sharedStrings.xml' in z.namelist():
             strings = [''.join(t.itertext()) for t in xml('sharedStrings.xml').findall('{*}si')]
@@ -56,17 +59,14 @@ def read_sheet(path):
         rows = []
         for index, row in enumerate(sheet.findall('{*}sheetData/{*}row'), 1):
             cells = row.findall('{*}c')
-            require([cell.get('r') for cell in cells] == [letter + str(index) for letter in 'ABCDE'], 'Missing or extra cells at row '+str(index))
+            require([cell.get('r') for cell in cells] == [letter + str(index) for letter in 'ABCDEFG'], 'Missing or extra cells at row '+str(index))
             values = []
             for cell in cells:
                 kind = cell.get('t')
-                require(kind in ('s', 'str', 'inlineStr'), 'Non-text input or Excel error at ' + cell.get('r'))
+                require(kind == 's', 'Expected a V13 shared-string cell at ' + cell.get('r'))
                 v = cell.findtext('{*}v')
-                if kind == 's':
-                    v = strings[int(v)]
-                if kind == 'inlineStr':
-                    v = ''.join(cell.find('{*}is').itertext())
-                values.append(v)
+                require(v and v.isdecimal() and int(v) < len(strings), 'Invalid shared string index')
+                values.append(strings[int(v)])
             rows.append(values)
         return rows
 
@@ -74,11 +74,11 @@ def read_sheet(path):
 def inputs(plc=PLC):
     with (plc/'PLC变量对照.csv').open(encoding='utf-8-sig', newline='') as stream:
         points = list(csv.DictReader(stream))
-    expected = [HEADER] + [[p['Name'], 'TowerLight', p['Data type'], p['Address'], p['Comment']] for p in points]
+    expected = [HEADER] + [[p['Name'], 'TowerLight', p['Data type'], p['Address'], p['Comment'], 'True', 'True'] for p in points]
     actual = read_sheet(plc/TAG_FILE)
     require(len(actual) == len(expected) == 20, 'Expected header and 19 PLC tags')
     for i, (found, spec) in enumerate(zip(actual, expected), 1):
-        require(found == spec, 'PLCTags and CSV differ at row ' + str(i))
+        require(found == spec, 'PLC Tags and CSV differ at row ' + str(i))
     bank = {row[3]:row[0] for row in actual[1:]}
     require(len(bank)==len(set(bank.values()))==19, 'Duplicate tag name or address')
     for p in points:
@@ -111,7 +111,7 @@ def check(plc=PLC):
     source = (plc/SOURCE_FILE).read_bytes()
     require(source==expected, 'TowerLight_Main.scl differs from the checked FB, DB or Main call')
     require(source.count(b'"DB_Tower"();')==1, 'Expected one DB instance call')
-    print('OK   PLCTags A1:E20 · symbolic FB matches absolute FB · one DB_Tower call', flush=True)
+    print('OK   V13 PLC Tags A1:G20 · symbolic FB matches absolute FB · one DB_Tower call', flush=True)
 
 
 if __name__ == '__main__':
