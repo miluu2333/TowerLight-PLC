@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>天塔之光 · 答辩练习</title>
+<style>
+:root{--bg:#f4f6f5;--ink:#102c40;--muted:#51697a;--line:#d5dfe2;--teal:#006e69;--mist:#e4f4ef;--orange:#ffb941;--white:#fff;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+button,select{appearance:none;color:inherit;background:var(--white);border:1px solid #c4d2d8;padding:9px 16px;min-height:42px;border-radius:9px;line-height:1.45;cursor:pointer;font-family:inherit;font-size:15px;font-weight:600}
+button:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+button:focus-visible,a:focus-visible,.light:focus-visible{outline:3px solid #e2932d;outline-offset:3px}
+button:active{transform:translateY(1px)}button.primary,[aria-pressed=true].choice{background:var(--teal);color:white;border-color:var(--teal)}
+button.primary:hover{background:#005853}button:disabled{opacity:.5;cursor:default}
+header{background:white;border-bottom:1px solid var(--line)}.wrap{width:min(1040px,92%);margin:auto}
+.top,.head,.row,.ribbon,.lineup,.nav{display:flex;align-items:center;gap:12px}.head,.ribbon,.top{justify-content:space-between}.row{flex-wrap:wrap}
+.top{min-height:76px}.brand{display:flex;align-items:center;gap:11px;font-weight:740;font-size:18px;letter-spacing:.02em}
+.brand svg{width:36px;height:36px}.brand small{font-size:14px;color:var(--muted);font-weight:500}
+.nav{align-self:stretch;gap:22px}.nav button{padding:0 3px;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted)}
+.nav button[aria-pressed=true]{border-bottom-color:var(--teal);color:var(--teal)}.nav button:hover{color:var(--teal)}
+main{padding:28px 0 0}.eyebrow{color:var(--teal);font-size:13px;font-weight:700;letter-spacing:.09em}h1,h2,p{margin:0}h1{font-size:clamp(23px,3.3vw,32px);line-height:1.4;letter-spacing:-.024em}h2{font-size:20px}
+.sub,.hint,footer{color:var(--muted);font-size:14px}.head{margin-bottom:18px;flex-wrap:wrap}.head .sub{margin-top:4px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px 25px}.split{display:grid;grid-template-columns:minmax(270px,39fr) minmax(0,61fr);gap:16px;align-items:stretch}
+.board{display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:white;background:#102f42;border:0;padding:17px 21px;position:relative}
+.board .ribbon{font-size:14px;align-self:stretch;color:#cee2e9}
+#tower{max-height:405px;width:100%;display:block;margin:auto}svg text{font-family:var(--mono);user-select:none}.light circle.bulb{fill:#1f4155;stroke:#7897a6;stroke-width:1.5}
+.light text{fill:#d9e7ed;font-weight:700;font-size:19px;text-anchor:middle;pointer-events:none}.light.on circle.bulb{fill:var(--orange);stroke:#ffe6ae;stroke-width:2.2}.light.on text{fill:#152d3c}
+.light[role=button]{cursor:pointer}.light[role=button]:hover circle.bulb,.light[role=button]:focus-visible circle.bulb{stroke:#fff;stroke-width:3}
+#towerNote{font-size:14px;color:#cae1e5;text-align:center}.mono{font-family:var(--mono);font-weight:bold}
+#strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:13px 0 18px}
+#strip button{padding:6px 0;min-height:37px;font-variant-numeric:tabular-nums;font-size:14px}
+#lineTitle{font-size:15px}.info{border-top:1px solid var(--line);padding-top:16px}
+#lit{font-size:25px;font-weight:730;line-height:1.45;overflow-wrap:anywhere}#addresses{color:var(--teal);font:600 17px/1.7 var(--mono);min-height:30px;overflow-wrap:anywhere}
+.bytes{display:flex;gap:9px;margin:14px 0}.byte{background:#eff4f6;border-radius:8px;flex:1;padding:9px 12px}.byte span{color:var(--muted);font:14px var(--mono)}.byte b{display:block;font:700 22px/1.3 var(--mono)}
+.tip{padding:12px 16px;border-left:3px solid var(--teal);background:var(--mist);border-radius:0 8px 8px 0;font-size:15px}
+#evidence{margin-top:12px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.7}#evidence div{display:flex;gap:14px}
+#result{margin:0 0 12px;font-weight:650;color:var(--teal)}#result.err{color:#a04410}
+.actions{margin-top:15px;gap:9px}.actions button{flex:1;padding:10px 5px}.actions .primary{flex:1.5}
+.qaCard{max-width:860px;margin:auto;padding:30px 36px}.qaCard h2{font-size:clamp(23px,3vw,30px);line-height:1.45;margin:16px 0}
+.progress{background:#e2e8eb;border-radius:8px;height:6px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:var(--teal);width:0}
+.qanswer{min-height:190px;display:flex;flex-direction:column;justify-content:center;padding:22px;background:#eff5f6;border-radius:10px;font-size:18px;line-height:1.9}
+.qanswer p:last-child{margin-top:12px;font-size:14px;color:var(--teal)}#qjump{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}#qjump button{padding:5px 1px;position:relative}
+#qjump button.ok::after{content:"";display:block;position:absolute;right:4px;top:4px;height:6px;width:6px;background:#34b68b;border-radius:50%}#qjump button.again::after{content:"";display:block;position:absolute;right:4px;top:4px;height:6px;width:6px;background:#e58d24;border-radius:50%}
+#qaStats{margin:19px 0 9px}#qpanel .actions{margin-top:18px}.clockCard{background:#102f42;color:white;align-self:start;position:sticky;top:20px}.clockCard .eyebrow{color:#abe0dc}
+#clock{font:700 clamp(50px,7vw,78px)/1.24 var(--mono);letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin:12px 0;color:#fff}
+.clockCard .progress{background:#37576b;margin:0 0 18px}.clockCard .progress div{background:var(--orange)}
+#current{font-size:19px;font-weight:bold;color:#ffe0a1}#ref{font-size:14px;color:#bfd3de;margin:5px 0 20px}.clockCard .actions button{color:var(--ink);background:white;border:0}.clockCard .actions button.primary{background:var(--orange)}
+.clockCard .hint{margin:17px 0 2px;color:#cee2e9}
+.speechGroup{display:flex;flex-direction:column;gap:10px}.part{padding:15px 19px;background:white;border:1px solid var(--line);border-radius:12px}.part.active{box-shadow:inset 4px 0 var(--teal);border-color:var(--teal);background:#f5fffb}
+.part .ribbon{font-weight:700;gap:6px;flex-wrap:wrap}.part button{border:none;padding:0;background:transparent;min-height:28px;font-size:16px;line-height:1.5;text-align:left}.part p{margin-top:5px;line-height:1.75}.part .hint{font-size:13px;font-weight:500}
+footer{border-top:1px solid var(--line);padding:15px 0 22px;margin:24px auto 0;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:830px){.top{flex-direction:column;justify-content:center;gap:5px;padding-top:11px}.nav{justify-content:space-around;gap:4px}.nav button{padding:6px 8px}.brand svg{width:30px;height:30px}
+.wrap{width:94%}.card{padding:18px}main{padding-top:18px}.split{grid-template-columns:minmax(234px,36fr) minmax(0,64fr);gap:12px}.head{gap:8px}.byte{padding:8px}#strip{gap:4px}#strip button{min-height:34px;font-size:13px}.board{padding:15px}#qjump{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:680px){.split{grid-template-columns:1fr}.wrap{width:92%}.head .row{width:100%}.head .row button{flex:1;font-size:14px;padding:8px 4px}.board{padding:12px 14px}#control{display:flex;flex-direction:column}#control .actions{order:-1;margin:0 0 12px}#control .ribbon{order:1;border-top:1px solid var(--line);margin:14px 0 0;padding-top:12px}#strip{order:2;margin-bottom:0!important}.board .ribbon,#towerNote{font-size:13px}#tower{max-height:346px;width:100%}.card{padding:14px}.head{margin-bottom:12px}.sub{font-size:13px}#strip{grid-template-columns:repeat(5,1fr);gap:5px;margin:9px 0 12px}#strip button{min-height:35px;font-size:14px}.byte{padding:8px 10px}
+#lit{font-size:22px}#addresses{font-size:16px}.qaCard h2{margin-top:12px}.qanswer{min-height:170px;padding:15px;font-size:16px}
+.actions button{font-size:14px}.clockCard{position:static}#clock{margin:2px 0}#ref{margin-bottom:8px}.clockCard .hint{margin:9px 0 0}.clockCard .progress{margin-bottom:7px}.part{padding:12px 14px}#evidence div{gap:8px}.tip{font-size:14px}}
+@media(max-width:360px){.brand{font-size:16px}.nav button{font-size:14px;padding:5px}.wrap{width:94%}.actions button{font-size:13px}.actions{gap:5px}.row{gap:7px}#addresses{font-size:14px}.ribbon{gap:6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0b3641"/><g stroke="#98dcd2" fill="none" stroke-width="1.7"><circle cx="18" cy="14" r="9"/><path d="M18 23v8M14 27h8M12 31h12"/></g><circle cx="18" cy="14" r="4.3" fill="#ffb941"/></svg>天塔之光 <small>答辩练习</small></div>
+<nav class="nav" aria-label="复习模式"><button data-pane="lamp" aria-pressed="true">逐拍抽查</button><button data-pane="qpanel" aria-pressed="false">老师追问</button><button data-pane="talk" aria-pressed="false">开场计时</button></nav>
+</div></header>
+<main class="wrap">
+<noscript>请在浏览器中开启 JavaScript，或直接阅读同目录下的《答辩讲稿与上机核对单》。</noscript>
+<section id="lamp">
+<div class="head"><div><h1 id="beatTitle">第 16 拍</h1><p class="sub" id="prompt"></p></div><div class="row"><button id="toggle">遮住答案</button><button class="primary" id="draw">随机抽一拍</button></div></div>
+<div class="split">
+<div class="card board"><div class="ribbon"><span id="boardLabel">灯位示意</span><span class="mono" id="beatNo"></span></div>
+<svg id="tower" viewBox="0 0 352 482" aria-label="十二盏灯的位置图"><g fill="none" stroke="#527386" stroke-width="1.6"><circle cx="176" cy="152" r="126"/><circle cx="176" cy="152" r="80.61"/><path d="M176 26V278M50 152H302M119 95L233 209M233 95L119 209" stroke-dasharray="4 6"/><path d="M164 282L138 473H214L188 282M162 305L200 367L143 431M191 305L152 367L209 431M125 473H227"/></g><g id="lights"></g></svg>
+<div id="towerNote"></div></div>
+<div class="card" id="control"><div class="ribbon"><b id="lineTitle">选择拍号</b><span class="hint">报告第 4、6、11 页</span></div>
+<div id="strip" aria-label="选择拍号或停止"></div>
+<div class="info" aria-live="polite"><p id="result" hidden></p><div id="lit"></div><div id="addresses"></div>
+<div class="bytes"><div class="byte"><span>QB0</span><b id="b0"></b></div><div class="byte"><span>QB1</span><b id="b1"></b></div><div class="byte"><span>QB8</span><b id="b8"></b></div></div>
+<p class="tip" id="tip"></p><div id="evidence"></div></div>
+<div class="row actions"><button id="prev">上一拍</button><button id="submit" class="primary">开始自测</button><button id="next">下一拍</button></div>
+</div></div>
+</section>
+<section id="qpanel" hidden>
+<div class="head"><div><h1>老师可能会追问什么？</h1><p class="sub">先自己说，再看参考回答。用一个拍号、地址或实测记录支撑结论。</p></div><div class="row"><button id="weak">复习待练题</button><button id="shuffle" class="primary">随机抽问</button></div></div>
+<div class="card qaCard">
+<div class="ribbon"><span class="eyebrow" id="qcount"></span><span class="hint" id="qref"></span></div>
+<h2 id="question"></h2><div class="qanswer" aria-live="polite"><p id="answer"></p><p id="qtip"></p></div>
+<div class="row actions"><button id="qprev">上一题</button><button class="primary" id="reveal">看参考回答</button><button id="qnext">下一题</button></div>
+<div class="row actions" id="qmark" hidden><button id="bad">还要练</button><button id="good">能独立讲清</button></div>
+<div id="qaStats" class="hint"></div><div id="qjump" aria-label="选择追问"></div>
+</div></section>
+<section id="talk" hidden>
+<div class="head"><div><h1>90 秒讲完整个设计</h1><p class="sub">先说任务，再讲控制方法和第 16 拍。最后说明停止逻辑与验证范围。</p></div><div class="row"><button id="hideText">只看提纲</button></div></div>
+<div class="split"><div class="card clockCard">
+<div class="eyebrow">剩余时间</div><div id="clock" role="timer">01:30</div><div class="progress"><div id="fill"></div></div>
+<div id="current"></div><div id="ref"></div><div class="row actions"><button id="go" class="primary">开始计时</button><button id="reset">重置</button></div>
+<p class="hint">点段落标题可从该段开始练。切换栏目自动暂停。用自己的话说，讲到第 16 拍时指向报告第 11 页。</p></div><div id="parts" class="speechGroup"></div></div>
+</section>
+<footer>离线复习用 · 灯态取自 S7-PLCSIM 存档 R01，各拍标出首个稳定样本。页面不连接设备，未验证组态王运行通信或实灯响应。练习记录仅保留到本页关闭或刷新。</footer>
+</main>
+<script>
+'use strict';
+const D={"rows":[{"lights":[],"bytes":["00","00","00"],"samples":[["1044","41728.471"]],"hint":"R01 在第三轮第 4 拍后发出停止请求。SB2 回路仍闭合，所以 StopOK 仍为 1。重新启动从第 1 拍开始。"},{"lights":[12],"bytes":["00","00","02"],"samples":[["16","610.452"],["492","19643.608"]],"hint":"从塔杆最下方的 HL12 开始。扩展模块的 Q8.1 对应 QB8 的第 1 位，读数为 02H。下一拍上移到 HL11。"},{"lights":[11],"bytes":["00","00","01"],"samples":[["42","1644.618"],["517","20645.018"]],"hint":"塔杆中部 HL11 接扩展模块 Q8.0。与第 1 拍比较，QB8 从 02H 变为 01H。下一拍亮 HL10。"},{"lights":[10],"bytes":["00","02","00"],"samples":[["67","2644.13"],["542","21644.563"]],"hint":"塔杆上部 HL10 回到 CPU 本体输出。报告第 15 页的博途监控截图就是这一拍。下一拍亮 HL8。"},{"lights":[8],"bytes":["80","00","00"],"samples":[["92","3644.711"],["567","22644.719"]],"hint":"塔杆三盏灯已经熄灭，光点移到外环下方 HL8。它占 QB0 的最高位。下一拍进入中心。"},{"lights":[1],"bytes":["01","00","00"],"samples":[["117","4644.235"],["592","23644.301"]],"hint":"第 5、10、17 拍都只亮中心灯。第 5 拍的下一拍要亮 HL1、HL2 和 HL9，所以要另外保存拍号。"},{"lights":[1,2,9],"bytes":["03","01","00"],"samples":[["142","5644.404"],["617","24644.219"]],"hint":"中心、内环左上、外环左侧同时点亮。HL9 已到下一个输出字节 Q1.0。下一拍亮 HL1、HL5 和 HL8。"},{"lights":[1,5,8],"bytes":["91","00","00"],"samples":[["167","6646.273"],["642","25644.641"]],"hint":"中心灯保持亮，左下内环灯与正下方外环灯也亮。下一拍两盏环灯切换到右下与右侧。"},{"lights":[1,4,7],"bytes":["49","00","00"],"samples":[["192","7644.77"],["667","26644.236"]],"hint":"三盏灯都接在 QB0 上。Q0.0、Q0.3、Q0.6 对应 01H、08H、40H，合计 49H。下一拍亮 HL1、HL3 和 HL6。"},{"lights":[1,3,6],"bytes":["25","00","00"],"samples":[["217","8643.728"],["692","27644.726"]],"hint":"三盏灯分别在中心、内环右上、外环正上。下一拍两侧熄灭，只保留中心。"},{"lights":[1],"bytes":["01","00","00"],"samples":[["242","9645.02"],["717","28644.022"]],"hint":"灯态与第 5 拍相同，下一拍却是内环四灯。输出只能描述当前灯态，拍号才能区分两段顺序。"},{"lights":[2,3,4,5],"bytes":["1E","00","00"],"samples":[["267","10644.364"],["742","29644.702"]],"hint":"这一拍是整个内环，中心 HL1 熄灭。QB0 的第 1～4 位接通。下一拍切到外环。"},{"lights":[6,7,8,9],"bytes":["E0","01","00"],"samples":[["292","11644.331"],["767","30643.774"]],"hint":"外环四灯跨两个字节，HL6～8 在 QB0，HL9 在 QB1。第 19 拍也亮外环，但本拍之后会亮 HL1、HL2、HL6。"},{"lights":[1,2,6],"bytes":["23","00","00"],"samples":[["317","12644.05"],["792","31644.539"]],"hint":"中心、内环左上、外环正上同时亮。与第 6 拍相比，外环从左侧换到了上方。下一拍亮 HL1、HL3、HL7。"},{"lights":[1,3,7],"bytes":["45","00","00"],"samples":[["342","13644.545"],["817","32644.072"]],"hint":"中心、内环右上、外环右侧亮。与第 8 拍相比，内环灯由右下换到右上。下一拍亮 HL1、HL4、HL8。"},{"lights":[1,4,8],"bytes":["89","00","00"],"samples":[["367","14644.627"],["842","33646.459"]],"hint":"对照报告第 11 页，这一拍仍亮中心灯。下一拍中心必须熄灭，尤其要留意 Q0.0。"},{"lights":[5,9],"bytes":["10","01","00"],"samples":[["392","15644.649"],["867","34648.459"]],"hint":"第 15、17 拍的中心灯都亮，第 16 拍却不亮。HL5、HL9 的灯号校核码为 110H，实际按字节读为 10H、01H、00H。"},{"lights":[1],"bytes":["01","00","00"],"samples":[["417","16644.527"],["892","35646.4"]],"hint":"中心灯重新接通，QB0 只剩最低位为 1。下一拍与第 11 拍相同，亮整个内环。"},{"lights":[2,3,4,5],"bytes":["1E","00","00"],"samples":[["442","17644.451"],["917","36644.812"]],"hint":"这是第二次全内环。下一拍切换到全部外环，再回到塔杆最下方。"},{"lights":[6,7,8,9],"bytes":["E0","01","00"],"samples":[["467","18643.732"],["942","37644.752"]],"hint":"第 19 拍全外环。程序在译码之前将超出 19 的拍号改为 1，下一拍只亮 HL12。两轮采样都未观察到空拍。"}],"addr":{"1":"Q0.0","2":"Q0.1","3":"Q0.2","4":"Q0.3","5":"Q0.4","6":"Q0.5","7":"Q0.6","8":"Q0.7","9":"Q1.0","10":"Q1.1","11":"Q8.0","12":"Q8.1"},"speech":[["00–19 秒","任务与接线","报告 5～7 页","老师好，我的题目是《天塔之光的系统设计》。十二盏灯按十九拍循环。启动常开，停止常闭。CPU 本体有十路输出，最后两盏灯接扩展模块。"],["19–37 秒","程序怎么跑","报告 8、9 页","原时序表每列是一拍。程序用拍号记进度，用一个定时器控制步进，每拍预置一秒。第十九拍到时，先回到第一拍再算输出，避免中间出现空拍。"],["37–58 秒","举一个能核对的例子","报告 11、15 页","请看第十六拍。相邻两拍中心灯都亮，这一拍只亮五号和九号灯，对应 Q0.4 和 Q1.0。中心灯 Q0.0 为零。两轮实测都与原表一致。"],["58–74 秒","说明停止优先","报告 9、16 页","同时启停时停止优先。如果一直按住启动，按下停止再松开，系统仍然停机。必须先松开启动，再按一次才能重启。"],["74–90 秒","交代测试范围","报告 12、15、16 页","这次用采样程序向西门子模拟 CPU 发送请求，测得两轮各约十九秒。组态王画面已配置，通信和实灯还要在实验台核验。"]],"qa":[["为什么用一个拍号，不能直接看哪些灯亮吗？","第 5 拍和第 10 拍都只亮中心灯。前者下一拍亮 HL1、HL2、HL9，后者亮整个内环。Beat 区分这两个位置。各拍等长，所以一个定时器就能控制步进。","4 / 表 2-1"],["为什么选 CPU 1214C，还要加 SM 1223？","需要 2 路输入和 12 路独立输出。所选 CPU 有 14 入、10 出，少 2 路输出。加 8 入、8 出的继电器型模块后，共有 22 入、18 出，余 20 入、6 出。","5 / 表 3-1"],["为什么第 1 拍用 Q8.1？Q0.0 控制哪一盏？","灯号表示空间位置。第一拍从塔杆最下方的 HL12 起步。工程把扩展模块的起始字节设为 Q8，HL11、HL12 分配到 Q8.0、Q8.1。Q0.0 是中心灯。","6 / 表 3-2"],["SB2 明明接常闭，为什么程序里用常开指令？","常闭描述按钮松开时的物理状态。回路正常时 I0.1 为 1，程序用常开指令判断该位是否为 1。按下或断开时该位为 0，运行许可撤销。","11 / 图 4-3"],["停止后，为什么不能按住启动直接恢复？","启动持续为 1 时，程序每次都把 Armed 写为 0。停止已经清掉 RunLamp，自保持支路失效。松开启动经过一次扫描，Armed 才会变回 1。","9 / 启动条件"],["程序是不是全部用梯形图写的？","OB1 是梯形图，循环调用 SCL 功能块 FB1，实例为 DB1。图 4-3 和配套 23 个网络解释等效逻辑。要看实际程序，打开博途里的这三个块。","19–21 / 附录 A"],["到时信号一直为 1，拍号会不会一直加？","Tick 保存 TON 本次的输出。到时扫描只加一次，下一扫描用上次 Tick 的反值切断 IN，TON 复位。再下一扫描才重新计时。","9 / 图 4-2"],["为什么设 1 秒，两个周期却不完全一样？","1 秒是 TON 的预置值。PLC 按扫描执行，复位和重新计时要经过扫描，采样也有间隔。表 6-3 读到的是主机观察时刻，不能据此断定实灯误差。","14–15 / 表 6-3"],["第 16 拍为什么是 110H，输出却读到 10H 和 01H？","110H 按灯号编码，第 4 位和第 8 位为 1。实际要按字节读，QB0 的第 4 位为 1 得 10H，QB1 的第 0 位为 1 得 01H，QB8 为 00H。","11、15 / 译码"],["组态王如何控制灯？17 个变量怎么分？","启动写 M100.0，停止写 M101.0，由 PLC 清零。只读的 15 项是运行 M102.0、停止回路 M102.1、拍号 MW104 和十二路 Q。画面没有自己的计时器。","12–13 / 表 5-1"],["点了停止，StopOK 还是 1，是程序错了吗？","StopOK 只复制 SB2 的电平。远程停止时，SB2 仍可闭合。此时应看到 Running 为 0、BeatNo 为 0、十二路 Q 全灭。若通信掉线，先检查数据质量。","16 / 表 6-4"],["哪些结果已经验证？怎样复核？","原表核对了 228 格，离线模型做了 38 组分拍停止。PLCSIM 的 R01 记录两轮，N01 验证断开禁止启动，N02 验证停止优先。组态王通信和实灯仍须上机验证。","14–17 / 第 6 章"]]};
+const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+const on=(id,f)=>$(id).addEventListener('click',f), show=(id,b)=>$(id).hidden=!b, put=(id,t)=>$(id).textContent=t;
+const pad=v=>String(v).padStart(2,'0'), describe=l=>l.map(i=>'HL'+i).join('、')||'全灭';
+const randomOther=(n,x)=>(x+1+Math.floor(Math.random()*(n-1)))%n;
+const pts=[[176,152],[119,95],[233,95],[233,209],[119,209],[176,26],[302,152],[176,278],[50,152],[176,336],[176,394],[176,452]];
+let beat=16,mode='look',picked=new Set(),result='';
+$('lights').innerHTML=pts.map(([x,y],k)=>'<g class="light" id="hl'+(k+1)+'" transform="translate('+x+' '+y+')"><circle r="28.5" fill="transparent"/><circle r="22" class="bulb"/><text y="6.5">'+(k+1)+'</text></g>').join('');
+const strip=[...Array.from({length:19},(_,i)=>i+1),0];
+$('strip').innerHTML=strip.map(i=>'<button class="choice" id="step'+i+'" aria-label="'+(i?'第 '+i+' 拍':'停止')+'">'+(i||'停止')+'</button>').join('');
+strip.forEach(i=>on('step'+i,()=>choose(i)));
+function choose(i,quiz=mode!=='look'){
+  beat=i;mode=quiz?'test':'look';picked.clear();result='';render();focusBoard();
+}
+function focusBoard(){
+  const b=document.querySelector('.board');
+  if(window.matchMedia('(max-width:680px)').matches&&b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'});
+}
+function pick(i){
+  if(mode!=='test')return;
+  if(picked.has(i))picked.delete(i);else picked.add(i);
+  render();
+}
+pts.forEach((p,k)=>{
+  on('hl'+(k+1),()=>pick(k+1));
+  $('hl'+(k+1)).addEventListener('keydown',e=>{
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();pick(k+1)}
+  });
+});
+function render(){
+  const r=D.rows[beat],quiz=mode==='test',checked=mode==='checked';
+  const ls=quiz?[...picked].sort((a,b)=>a-b):r.lights;
+  put('beatTitle',beat?'第 '+beat+' 拍'+(quiz?'亮哪几盏灯？':''):'发出停止请求后');
+  put('prompt',quiz?'在灯位图上选出亮灯，口述对应 Q 地址。全灭时直接核对。':'从灯号找到输出地址，再用原始采样核对三个字节。');
+  put('toggle',mode==='look'?'遮住答案':'返回看图');put('draw','随机抽一拍');
+  put('boardLabel',quiz?'点选亮灯':'灯位示意');put('beatNo',quiz&&beat?'第 '+beat+' 拍':'BeatNo = '+beat);
+  put('towerNote',quiz?(ls.length?'已选 '+describe(ls):'尚未选灯 · 再点一次可取消'):(ls.length?'金色表示接通 · '+ls.length+' 盏亮':'停止后十二路全灭'));
+  strip.forEach(i=>$('step'+i).setAttribute('aria-pressed',String(beat===i)));
+  pts.forEach((p,k)=>{
+    const i=k+1,l=$('hl'+i),state=ls.includes(i);l.classList.toggle('on',state);
+    l.setAttribute('aria-label','HL'+i+(quiz?'':state?' 亮':' 灭'));
+    l.setAttribute('role',quiz?'button':'img');l.setAttribute('tabindex',quiz?'0':'-1');
+    if(quiz)l.setAttribute('aria-pressed',String(state));else l.removeAttribute('aria-pressed');
+  });
+  show('result',checked);put('result',result);$('result').classList.toggle('err',result.startsWith('再核对'));
+  put('lit',quiz?(ls.length?describe(ls):'尚未选灯'):describe(ls));
+  put('addresses',quiz?'先说一遍地址，再点核对':(ls.map(i=>D.addr[i]).join(' · ')||'Running = 0 · StopOK = 1'));
+  [0,1,8].forEach((i,k)=>put('b'+i,quiz?'—':r.bytes[k]+'H'));
+  put('tip',quiz?'说清三件事。哪几盏灯亮？每盏灯对应哪个输出位？下一拍会怎么变？':r.hint);
+  $('evidence').innerHTML=quiz?'已隐藏采样值。检查答案时会同时显示 R01 的样本序号和采样时刻。':
+    r.samples.map(([no,t],j)=>'<div><span>R01 · '+(beat?'第 '+(j+1)+' 轮':'停止后')+'</span><span>序号 '+no+'</span><span>'+t+' ms</span></div>').join('');
+  put('submit',quiz?'核对答案':checked?'再抽一拍':'自测这一拍');
+  put('prev',beat===1?'回看第 19 拍':beat===0?'停止前':'上一拍');
+  put('next',beat===19?'回到第 1 拍':beat===0?'重新启动':'下一拍');
+}
+function check(){
+  const expected=D.rows[beat].lights,miss=expected.filter(i=>!picked.has(i)),extra=[...picked].filter(i=>!expected.includes(i)).sort((a,b)=>a-b);
+  result=(!miss.length&&!extra.length)?'灯位全对。再看看你说的地址是否正确。':'再核对一下。'+(miss.length?'漏选 '+describe(miss)+'。':'')+(extra.length?'多选 '+describe(extra)+'。':'');
+  mode='checked';render();focusBoard();
+}
+function draw(){choose(beat===0?1+Math.floor(Math.random()*19):1+randomOther(19,beat-1),true)}
+on('toggle',()=>choose(beat,mode==='look'));on('draw',draw);
+on('submit',()=>{if(mode==='test')check();else if(mode==='checked')draw();else choose(beat,true)});
+on('prev',()=>choose(beat===0?4:beat===1?19:beat-1));on('next',()=>choose(beat===19?1:beat+1));
+let qi=0,visible=false;
+const n=D.qa.length,ratings=Array(n).fill(0);
+$('qjump').innerHTML=D.qa.map((q,i)=>'<button class="choice" id="q'+i+'">'+pad(i+1)+'</button>').join('');
+D.qa.forEach((q,i)=>on('q'+i,()=>question(i)));
+function question(i,review=false){
+  qi=(i+n)%n;visible=review;const [q,a,page]=D.qa[qi];
+  put('qcount','追问 '+pad(qi+1)+' / '+n);put('qref','报告第 '+page.replace(' / ',' 页 · '));
+  put('question',q);put('answer',visible?a:'用 15 秒给出结论，再举一个例子。');
+  put('qtip',visible?'先判断自己能否脱稿说明，再标记这道题。':'卡住时先看右上角的报告页码。');
+  put('reveal',visible?'收起回答':'看参考回答');show('qmark',visible);
+  const weak=ratings.filter(v=>v===-1).length,done=ratings.filter(v=>v===1).length;
+  put('qaStats','已掌握 '+done+' 题  ·  待练 '+weak+' 题  ·  未评 '+(n-done-weak)+' 题');$('weak').disabled=weak===0;
+  ratings.forEach((v,k)=>{
+    const b=$('q'+k);b.classList.toggle('ok',v===1);b.classList.toggle('again',v===-1);
+    b.setAttribute('aria-pressed',String(k===qi));b.setAttribute('aria-label','第 '+(k+1)+' 题，'+(v===1?'已掌握':v===-1?'待练':'未评'));
+  });
+}
+function findFollowing(v){
+  for(let j=1;j<=n;j++){const k=(qi+j)%n;if(ratings[k]===v)return k}
+  return -1;
+}
+function mark(v){
+  ratings[qi]=v;const fresh=findFollowing(0),weak=findFollowing(-1);
+  question(fresh>=0?fresh:weak>=0?weak:qi+1);
+}
+on('qprev',()=>question(qi-1));on('qnext',()=>question(qi+1));on('shuffle',()=>question(randomOther(n,qi)));
+on('reveal',()=>question(qi,!visible));on('good',()=>mark(1));on('bad',()=>mark(-1));
+on('weak',()=>{const i=findFollowing(-1);if(i>=0)question(i)});
+const times=D.speech.map(r=>parseInt(r[0],10));
+let elapsed=0,started=0,interval=null,outline=false,lastPart=-1;
+$('parts').innerHTML=D.speech.map(([t,title,page,body],k)=>'<div class="part" id="part'+k+'"><div class="ribbon"><button id="to'+k+'">'+t+'　'+title+'</button><span class="hint">'+page+'</span></div><p id="body'+k+'">'+body+'</p></div>').join('');
+D.speech.forEach((r,i)=>on('to'+i,()=>{elapsed=times[i];started=performance.now();updateClock()}));
+function updateClock(){
+  const seconds=Math.min(90,elapsed+(interval===null?0:(performance.now()-started)/1000));
+  if(seconds>=90){clearInterval(interval);interval=null;elapsed=90}
+  const left=Math.ceil(90-seconds);put('clock',pad(Math.floor(left/60))+':'+pad(left%60));$('fill').style.width=(seconds/90*100)+'%';
+  const k=left===0?-1:times.filter(t=>seconds>=t).length-1;
+  if(k!==lastPart){
+    lastPart=k;D.speech.forEach((r,i)=>$('part'+i).classList.toggle('active',i===k));
+    put('current',k===-1?'时间到，收尾。':D.speech[k][1]);put('ref',k===-1?'回想一下，有没有交代测试范围？':D.speech[k][2]);
+    if(interval!==null&&k>=0&&window.matchMedia('(min-width:681px)').matches){
+      const p=$('part'+k);if(p.getBoundingClientRect().bottom>window.innerHeight)p.scrollIntoView({block:'nearest'});
+    }
+  }
+  put('go',interval!==null?'暂停':elapsed>=90?'再讲一次':elapsed>0?'继续计时':'开始计时');
+}
+function pause(){
+  if(interval!==null){elapsed=Math.min(90,elapsed+(performance.now()-started)/1000);clearInterval(interval);interval=null;updateClock()}
+}
+on('go',()=>{
+  if(interval!==null){pause();return}
+  if(elapsed===90)elapsed=0;
+  started=performance.now();interval=setInterval(updateClock,120);updateClock();
+});
+on('reset',()=>{pause();elapsed=0;updateClock()});
+on('hideText',()=>{outline=!outline;put('hideText',outline?'显示讲稿':'只看提纲');D.speech.forEach((r,i)=>show('body'+i,!outline))});
+function switchPane(pane){
+  if(pane!=='talk')pause();
+  all('.nav button').forEach(b=>{const active=b.dataset.pane===pane;b.setAttribute('aria-pressed',String(active));show(b.dataset.pane,active)});
+}
+all('.nav button').forEach(b=>b.addEventListener('click',()=>switchPane(b.dataset.pane)));
+render();question(0);updateClock();
+</script>
+</body>
+</html>
